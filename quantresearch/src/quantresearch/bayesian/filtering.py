@@ -57,3 +57,43 @@ def bayesian_filter_step(
     )
 
     return posterior
+   
+def bayesian_filter_sequence(
+    observations,
+    initial_prior,
+    transition_matrix,
+    emission_parameters,
+):
+    """
+    Estimate hidden-state probabilities for a sequence
+    of observations using recursive Bayesian filtering.
+    """
+
+    observations = np.asarray(observations, dtype=float)
+
+    if observations.ndim != 1:
+        raise ValueError("Observations must be one-dimensional")
+
+    if not np.all(np.isfinite(observations)):
+        raise ValueError("Observations must be finite")
+
+    posterior = np.asarray(initial_prior, dtype=float)
+
+    results = []
+
+    for observation in observations:
+
+        posterior_dict = bayesian_filter_step(
+            previous_posterior=posterior,
+            transition_matrix=transition_matrix,
+            observation=observation,
+            emission_parameters=emission_parameters,
+        )
+
+        posterior = np.array(
+            list(posterior_dict.values())
+        )
+
+        results.append(posterior.copy())
+
+    return np.asarray(results)
