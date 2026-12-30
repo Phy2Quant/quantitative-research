@@ -15,8 +15,13 @@ quantitative-research/
 │
 
 ├── project02_volatility_forecasting/
+
 │
+
 ├── project03_alpha_research/
+
+
 │
+
 └── project04_options_strategy/
 
