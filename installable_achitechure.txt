@@ -1,0 +1,55 @@
+quantresearch/
+│
+├── pyproject.toml
+├── README.md
+├── .gitignore
+│
+├── src/
+│   └── quantresearch/
+│       ├── __init__.py
+│       │
+│       ├── statistics/
+│       │   ├── __init__.py
+│       │   └── likelihood.py
+│       │
+│       ├── bayesian/
+│       │   ├── __init__.py
+│       │   └── posterior.py
+│       │
+│       ├── models/
+│       │   └── __init__.py
+│       │
+│       ├── data/
+│       │   └── __init__.py
+│       │
+│       ├── evaluation/
+│       │   └── __init__.py
+│       │
+│       └── utils/
+│           └── __init__.py
+│
+├── tests/
+│   ├── test_likelihood.py
+│   └── test_posterior.py
+│
+└── examples/
+    └── single_observation_demo.py
+
+
+we will use above installable achitechure for reusable packages.
+
+we will develop projects on these reuables.. 
+
+quantitative-research/
+│
+├── quantresearch/
+│
+├── project01_bayesian_regime/
+│
+├── project02_volatility_forecasting/
+│
+├── project03_alpha_research/
+│
+└── project04_options_strategy/
+
+
