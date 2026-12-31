@@ -1,3 +1,20 @@
+
+we will develop 4 projects on the reusable package quantresearch. The folder structure looks like following:
+
+quantitative-research/
+│
+├── quantresearch/
+│
+├── project01_bayesian_regime/
+│
+├── project02_volatility_forecasting/
+│
+├── project03_alpha_research/
+│
+└── project04_options_strategy/
+
+we will use following installable achitechure for reusable package quantresearch.
+
 quantresearch/
 │
 ├── pyproject.toml
@@ -34,22 +51,5 @@ quantresearch/
 │
 └── examples/
     └── single_observation_demo.py
-
-
-we will use above installable achitechure for reusable packages.
-
-we will develop projects on these reuables.. 
-
-quantitative-research/
-│
-├── quantresearch/
-│
-├── project01_bayesian_regime/
-│
-├── project02_volatility_forecasting/
-│
-├── project03_alpha_research/
-│
-└── project04_options_strategy/
 
 
