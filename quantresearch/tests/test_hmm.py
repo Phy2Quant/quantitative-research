@@ -101,3 +101,67 @@ def test_state_posterior():
 
     np.testing.assert_allclose(result, expected)
     np.testing.assert_allclose(result.sum(axis=1), 1.0)
+    
+from quantresearch.models.hmm import transition_posterior
+
+
+def test_transition_posterior():
+
+    forward = np.array([
+        [0.7, 0.3],
+        [0.4, 0.6],
+    ])
+
+    backward = np.ones((2, 2))
+
+    transition = np.array([
+        [0.8, 0.2],
+        [0.3, 0.7],
+    ])
+
+    likelihoods = np.array([
+        [0.5, 0.1],
+        [0.2, 0.7],
+    ])
+
+    scales = np.array([0.38, 0.29])
+
+    xi = transition_posterior(
+        forward,
+        backward,
+        transition,
+        likelihoods,
+        scales,
+    )
+
+    assert xi.shape == (1, 2, 2)
+
+    np.testing.assert_allclose(xi.sum(axis=(1, 2)), 1.0)
+    
+from quantresearch.models.hmm import maximization_step
+
+
+def test_maximization_step():
+
+    observations = np.array([1.0, 2.0, 3.0])
+
+    gamma = np.array([
+        [0.9, 0.1],
+        [0.5, 0.5],
+        [0.1, 0.9],
+    ])
+
+    xi = np.array([
+        [[0.4, 0.5], [0.1, 0.0]],
+        [[0.1, 0.4], [0.0, 0.5]],
+    ])
+
+    prior, transition, means, variances = maximization_step(
+        observations, gamma, xi
+    )
+
+    np.testing.assert_allclose(prior.sum(), 1.0)
+    np.testing.assert_allclose(transition.sum(axis=1), 1.0)
+
+    assert np.all(variances >= 0)
+    assert means.shape == (2,)

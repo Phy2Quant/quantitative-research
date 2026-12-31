@@ -147,3 +147,56 @@ def state_posterior(forward, backward):
         raise ValueError("Cannot normalise zero probabilities")
 
     return posterior / normalisation
+    
+def transition_posterior(
+    forward,
+    backward,
+    transition_matrix,
+    emission_likelihoods,
+    scales,
+):
+    """Calculate posterior probabilities of state transitions."""
+
+    n, k = forward.shape
+    xi = np.zeros((n - 1, k, k))
+
+    for t in range(n - 1):
+
+        xi[t] = (
+            forward[t, :, None]
+            * transition_matrix
+            * (emission_likelihoods[t + 1] * backward[t + 1])[None, :]
+        ) / scales[t + 1]
+
+    return xi
+    
+def maximization_step(observations, gamma, xi):
+
+    observations = np.asarray(observations, dtype=float)
+    gamma = np.asarray(gamma, dtype=float)
+    xi = np.asarray(xi, dtype=float)
+
+    n, k = gamma.shape
+
+    if observations.shape != (n,):
+        raise ValueError("Invalid observation dimensions")
+
+    if xi.shape != (n - 1, k, k):
+        raise ValueError("Invalid transition posterior dimensions")
+
+    weights = gamma.sum(axis=0)
+
+    if np.any(weights <= 0):
+        raise ValueError("A state has zero expected occupancy")
+
+    initial_prior = gamma[0].copy()
+
+    transition_matrix = xi.sum(axis=0) / gamma[:-1].sum(axis=0)[:, None]
+
+    means = (gamma * observations[:, None]).sum(axis=0) / weights
+
+    variances = (
+        gamma * (observations[:, None] - means) ** 2
+    ).sum(axis=0) / weights
+
+    return initial_prior, transition_matrix, means, variances
