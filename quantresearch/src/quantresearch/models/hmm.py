@@ -125,3 +125,25 @@ def backward_algorithm(transition_matrix, emission_likelihoods, scales):
         beta[t] /= scales[t + 1]
 
     return beta
+    
+def state_posterior(forward, backward):
+
+    forward = np.asarray(forward, dtype=float)
+    backward = np.asarray(backward, dtype=float)
+
+    if forward.shape != backward.shape or forward.ndim != 2:
+        raise ValueError("Forward and backward arrays must have matching 2D shapes")
+
+    if not np.all(np.isfinite(forward)) or not np.all(np.isfinite(backward)):
+        raise ValueError("Inputs must be finite")
+
+    if np.any(forward < 0) or np.any(backward < 0):
+        raise ValueError("Inputs cannot be negative")
+
+    posterior = forward * backward
+    normalisation = posterior.sum(axis=1, keepdims=True)
+
+    if np.any(normalisation <= 0):
+        raise ValueError("Cannot normalise zero probabilities")
+
+    return posterior / normalisation

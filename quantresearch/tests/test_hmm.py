@@ -76,3 +76,28 @@ def test_backward_algorithm():
 
     assert beta[-1, 0] == 1.0
     assert beta[-1, 1] == 1.0
+    
+from quantresearch.models.hmm import state_posterior
+
+
+def test_state_posterior():
+
+    forward = np.array([
+        [0.7, 0.3],
+        [0.4, 0.6],
+    ])
+
+    backward = np.array([
+        [0.5, 0.8],
+        [1.0, 1.0],
+    ])
+
+    result = state_posterior(forward, backward)
+
+    expected = np.array([
+        [0.35 / 0.59, 0.24 / 0.59],
+        [0.4, 0.6],
+    ])
+
+    np.testing.assert_allclose(result, expected)
+    np.testing.assert_allclose(result.sum(axis=1), 1.0)
