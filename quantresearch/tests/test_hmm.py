@@ -18,7 +18,7 @@ def test_forward_algorithm():
         [0.8, 0.3],
     ])
 
-    alpha, log_likelihood = forward_algorithm(
+    alpha, log_likelihood, scalee = forward_algorithm(
         prior, transition, likelihoods
     )
 
@@ -49,7 +49,7 @@ def test_backward_algorithm():
 
     prior = np.array([0.6, 0.4])
 
-    _, log_likelihood = forward_algorithm(
+    _, log_likelihood, scalee = forward_algorithm(
         prior, transition, likelihoods
     )
 
@@ -165,3 +165,36 @@ def test_maximization_step():
 
     assert np.all(variances >= 0)
     assert means.shape == (2,)
+    
+from quantresearch.models.hmm import fit_gaussian_hmm
+
+
+def test_fit_gaussian_hmm():
+
+    rng = np.random.default_rng(42)
+
+    observations = np.concatenate([
+        rng.normal(0.002, 0.008, 200),
+        rng.normal(-0.002, 0.012, 200),
+    ])
+
+    result = fit_gaussian_hmm(
+        observations,
+        initial_prior=np.array([0.5, 0.5]),
+        transition_matrix=np.array([
+            [0.8, 0.2],
+            [0.2, 0.8],
+        ]),
+        means=np.array([0.001, -0.001]),
+        variances=np.array([0.008**2, 0.012**2]),
+        max_iter=20,
+    )
+
+    assert len(result["log_likelihood_history"]) > 0
+
+    assert np.all(result["variances"] > 0)
+
+    np.testing.assert_allclose(
+        result["transition_matrix"].sum(axis=1),
+        1.0,
+    )

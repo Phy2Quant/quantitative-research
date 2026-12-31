@@ -1,5 +1,5 @@
 import numpy as np
-
+from quantresearch.statistics.likelihood import gaussian_pdf
 
 def forward_algorithm_0ld(observations, initial_prior, transition_matrix,
                       emission_likelihoods):
@@ -24,7 +24,7 @@ def forward_algorithm_0ld(observations, initial_prior, transition_matrix,
     return alpha
     
     
-import numpy as np
+
 
 
 def forward_algorithm(initial_prior, transition_matrix,
@@ -82,7 +82,7 @@ def forward_algorithm(initial_prior, transition_matrix,
 
     log_likelihood = np.sum(np.log(scales))
 
-    return alpha, log_likelihood
+    return alpha, log_likelihood, scales
     
 def backward_algorithm(transition_matrix, emission_likelihoods, scales):
 
@@ -200,3 +200,90 @@ def maximization_step(observations, gamma, xi):
     ).sum(axis=0) / weights
 
     return initial_prior, transition_matrix, means, variances
+    
+def fit_gaussian_hmm(
+    observations,
+    initial_prior,
+    transition_matrix,
+    means,
+    variances,
+    max_iter=100,
+    tol=1e-5,
+    variance_floor=1e-8,
+):
+    """Estimate Gaussian HMM parameters using Baum-Welch."""
+
+    observations = np.asarray(observations, dtype=float)
+    prior = np.asarray(initial_prior, dtype=float).copy()
+    matrix = np.asarray(transition_matrix, dtype=float).copy()
+    means = np.asarray(means, dtype=float).copy()
+    variances = np.asarray(variances, dtype=float).copy()
+
+    if observations.ndim != 1 or observations.size == 0:
+        raise ValueError("Observations must be a non-empty 1D array")
+
+    if not np.all(np.isfinite(observations)):
+        raise ValueError("Observations must be finite")
+
+    if max_iter <= 0 or tol <= 0 or variance_floor <= 0:
+        raise ValueError("Invalid training parameters")
+
+    k = len(prior)
+
+    if matrix.shape != (k, k):
+        raise ValueError("Invalid transition matrix")
+
+    if means.shape != (k,) or variances.shape != (k,):
+        raise ValueError("Invalid emission parameter dimensions")
+
+    if np.any(variances <= 0):
+        raise ValueError("Variances must be positive")
+
+    log_likelihood_history = []
+
+    for _ in range(max_iter):
+
+        # Calculate Gaussian emission likelihoods
+        likelihoods = np.column_stack([
+            gaussian_pdf(observations, means[i], variances[i])
+            for i in range(k)
+        ])
+
+        # E-step: Forward and backward algorithms
+        alpha, log_likelihood, scales = forward_algorithm(
+            prior, matrix, likelihoods
+        )
+
+        beta = backward_algorithm(matrix, likelihoods, scales)
+
+        gamma = state_posterior(alpha, beta)
+
+        xi = transition_posterior(
+            alpha, beta, matrix, likelihoods, scales
+        )
+
+        # M-step: Update parameters
+        prior, matrix, means, variances = maximization_step(
+            observations, gamma, xi
+        )
+
+        variances = np.maximum(variances, variance_floor)
+
+        log_likelihood_history.append(log_likelihood)
+
+        if len(log_likelihood_history) > 1:
+            change = abs(
+                log_likelihood_history[-1]
+                - log_likelihood_history[-2]
+            )
+
+            if change < tol:
+                break
+
+    return {
+        "initial_prior": prior,
+        "transition_matrix": matrix,
+        "means": means,
+        "variances": variances,
+        "log_likelihood_history": log_likelihood_history,
+    }
