@@ -83,3 +83,45 @@ def forward_algorithm(initial_prior, transition_matrix,
     log_likelihood = np.sum(np.log(scales))
 
     return alpha, log_likelihood
+    
+def backward_algorithm(transition_matrix, emission_likelihoods, scales):
+
+    matrix = np.asarray(transition_matrix, dtype=float)
+    likelihoods = np.asarray(emission_likelihoods, dtype=float)
+    scales = np.asarray(scales, dtype=float)
+
+    n, k = likelihoods.shape
+
+    if matrix.shape != (k, k):
+        raise ValueError("Invalid transition matrix dimensions")
+
+    if scales.shape != (n,):
+        raise ValueError("Invalid scaling factor dimensions")
+
+    if (not np.all(np.isfinite(matrix))
+            or not np.all(np.isfinite(likelihoods))
+            or not np.all(np.isfinite(scales))):
+        raise ValueError("Inputs must be finite")
+
+    if (np.any(matrix < 0)
+            or not np.allclose(matrix.sum(axis=1), 1)):
+        raise ValueError("Invalid transition matrix")
+
+    if np.any(likelihoods < 0) or np.any(scales <= 0):
+        raise ValueError("Invalid likelihoods or scaling factors")
+
+    beta = np.zeros((n, k))
+
+    # Initialisation
+    beta[-1] = 1.0
+
+    # Backward recursion
+    for t in range(n - 2, -1, -1):
+
+        beta[t] = matrix @ (
+            likelihoods[t + 1] * beta[t + 1]
+        )
+
+        beta[t] /= scales[t + 1]
+
+    return beta

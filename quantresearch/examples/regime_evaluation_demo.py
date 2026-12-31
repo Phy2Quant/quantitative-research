@@ -2,8 +2,11 @@ import numpy as np
 
 from quantresearch.data.synthetic import simulate_gaussian_hmm
 from quantresearch.bayesian.filtering import bayesian_filter_sequence
-from quantresearch.evaluation.regime_metrics import regime_accuracy
-
+from quantresearch.evaluation.regime_metrics import (
+    regime_accuracy,
+    confusion_matrix,
+    brier_score,
+)
 
 initial_prior = np.array([0.60, 0.25, 0.15])
 
@@ -40,6 +43,23 @@ posterior = bayesian_filter_sequence(
 accuracy = regime_accuracy(actual_states, posterior)
 
 print("Classification accuracy:", accuracy)
+
+predicted_states = np.argmax(posterior, axis=1)
+
+cm = confusion_matrix(
+    actual_states,
+    predicted_states,
+)
+
+score = brier_score(
+    actual_states,
+    posterior,
+)
+
+print("\nConfusion Matrix:")
+print(cm)
+
+print("\nBrier Score:", score)
 
 print("\nFirst 10 observations:")
 

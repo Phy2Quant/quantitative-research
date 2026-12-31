@@ -30,3 +30,49 @@ def test_forward_algorithm():
     )
 
     assert np.isfinite(log_likelihood)
+    
+from quantresearch.models.hmm import backward_algorithm
+
+
+def test_backward_algorithm():
+
+    transition = np.array([
+        [0.8, 0.2],
+        [0.3, 0.7],
+    ])
+
+    likelihoods = np.array([
+        [0.5, 0.1],
+        [0.2, 0.7],
+        [0.8, 0.3],
+    ])
+
+    prior = np.array([0.6, 0.4])
+
+    _, log_likelihood = forward_algorithm(
+        prior, transition, likelihoods
+    )
+
+    # Recalculate scaling factors for the backward algorithm.
+    alpha = prior * likelihoods[0]
+    scales = np.zeros(3)
+    scales[0] = alpha.sum()
+    alpha /= scales[0]
+
+    for t in range(1, 3):
+        alpha = (alpha @ transition) * likelihoods[t]
+        scales[t] = alpha.sum()
+        alpha /= scales[t]
+
+    beta = backward_algorithm(
+        transition, likelihoods, scales
+    )
+
+    assert beta.shape == (3, 2)
+
+    assert np.all(np.isfinite(beta))
+
+    assert np.all(beta >= 0)
+
+    assert beta[-1, 0] == 1.0
+    assert beta[-1, 1] == 1.0
