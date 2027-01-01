@@ -105,14 +105,10 @@ def test_state_posterior():
 from quantresearch.models.hmm import transition_posterior
 
 
+
 def test_transition_posterior():
 
-    forward = np.array([
-        [0.7, 0.3],
-        [0.4, 0.6],
-    ])
-
-    backward = np.ones((2, 2))
+    prior = np.array([0.6, 0.4])
 
     transition = np.array([
         [0.8, 0.2],
@@ -124,8 +120,17 @@ def test_transition_posterior():
         [0.2, 0.7],
     ])
 
-    scales = np.array([0.38, 0.29])
+    # Calculate forward probabilities and scaling factors
+    forward, log_likelihood, scales = forward_algorithm(
+        prior, transition, likelihoods
+    )
 
+    # Calculate backward probabilities
+    backward = backward_algorithm(
+        transition, likelihoods, scales
+    )
+
+    # Calculate transition posterior
     xi = transition_posterior(
         forward,
         backward,
@@ -134,9 +139,28 @@ def test_transition_posterior():
         scales,
     )
 
+    # Check dimensions
     assert xi.shape == (1, 2, 2)
 
-    np.testing.assert_allclose(xi.sum(axis=(1, 2)), 1.0)
+    # Each transition posterior must sum to one
+    np.testing.assert_allclose(
+        xi.sum(axis=(1, 2)),
+        np.ones(1),
+    )
+
+    # Check consistency with state posterior
+    gamma = state_posterior(forward, backward)
+
+    np.testing.assert_allclose(
+        xi.sum(axis=2),
+        gamma[:-1],
+    )
+
+    np.testing.assert_allclose(
+        xi.sum(axis=1),
+        gamma[1:],
+    )
+
     
 from quantresearch.models.hmm import maximization_step
 
